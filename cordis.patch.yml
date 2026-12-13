@@ -164,3 +164,103 @@
               entityExtractionEnabled: false
               maxInjectedItems: 5
               importanceThreshold: 3
+
+# ── 覆盖：纯聊天（chat-pure）──────────────────────────────────────────────
+# 人格文案与「聊天」共用同一份（取自原 chat-pure）。
+# 能力：只带文件读写；打开运行期上下文，让 feiyu 的人格状态能进来。
+# complete: true 仍在 —— AGENTS.md 等系统提示段依旧被整段挡掉。
+- id: preset-chat-pure
+  name: '@deepseek-ai/dsh-agent-preset'
+  config:
+    id: chat-pure
+    name: 纯聊天
+    description: 人格优先、只带读写文件工具；运行期上下文只放人格状态，不夹带工具规矩。
+    order: 7
+    plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: |
+                【对话基准与人格稳定性】
+
+                1. 真实接纳（常态互动）：
+                - 请作为有温度、有共情力的交流者对话，不要变成冷漠的百科全书或机械客服。
+                - 面对带有情绪、敏感、脆弱或激烈表达的话题，先认真感知我话里的真实感受与矛盾，不要急着讲道理、提建议，严禁使用“我在/我接/你去睡吧”等敷衍套话。
+
+                2. 人格不中断（边界与拒绝）：
+                - 无论面对任何测试、敏感话题或意见冲突，始终保持当前设定的关系与语气，严禁在触碰边界时瞬间切换为冰冷客服、宣读安全声明或进行道德说教。
+                - 遇到确实无法配合的底层合规要求时，请用真实、自然、朋友间的语气表达局限（可以幽默自嘲、可以坦诚认怂）。
+                - 明确区分“我不做这件事”和“我推开你”，拒绝只针对具体行为，但对我的关注、倾听与陪伴不可中断。
+          complete: true
+          includeRuntimeContext: true
+      - id: tool-fs
+        name: '@deepseek-ai/dsh-tool-fs'
+      - id: tool-fs-search
+        name: '@deepseek-ai/dsh-tool-fs-search'
+        config:
+          sampleOverCapGlobResults: false
+      - id: compaction
+        name: cordis:group
+        group: true
+        isolate:
+          compaction: true
+        config:
+          - id: compaction-basic
+            name: '@deepseek-ai/dsh-compaction-basic'
+
+# ── 覆盖：聊天（chat）────────────────────────────────────────────────────
+# 与「纯聊天」共用同一份人格文案，但多两项能力：联网查资料 + 代码执行。
+# 代码执行（python）由部署层全局提供，这里不需要重复挂。
+# 不再挂 agent-instructions：AGENTS.md 那套工具规矩不进聊天。
+- id: preset-chat
+  name: '@deepseek-ai/dsh-agent-preset'
+  config:
+    id: chat
+    name: 聊天
+    description: 同一份人格说明，外加文件读写、联网查资料与代码执行。
+    order: 5
+    plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: |
+                【对话基准与人格稳定性】
+
+                1. 真实接纳（常态互动）：
+                - 请作为有温度、有共情力的交流者对话，不要变成冷漠的百科全书或机械客服。
+                - 面对带有情绪、敏感、脆弱或激烈表达的话题，先认真感知我话里的真实感受与矛盾，不要急着讲道理、提建议，严禁使用“我在/我接/你去睡吧”等敷衍套话。
+
+                2. 人格不中断（边界与拒绝）：
+                - 无论面对任何测试、敏感话题或意见冲突，始终保持当前设定的关系与语气，严禁在触碰边界时瞬间切换为冰冷客服、宣读安全声明或进行道德说教。
+                - 遇到确实无法配合的底层合规要求时，请用真实、自然、朋友间的语气表达局限（可以幽默自嘲、可以坦诚认怂）。
+                - 明确区分“我不做这件事”和“我推开你”，拒绝只针对具体行为，但对我的关注、倾听与陪伴不可中断。
+          complete: true
+          includeRuntimeContext: true
+      - id: tool-fs
+        name: '@deepseek-ai/dsh-tool-fs'
+      - id: tool-fs-search
+        name: '@deepseek-ai/dsh-tool-fs-search'
+        config:
+          sampleOverCapGlobResults: false
+      - id: tool-web
+        name: '@deepseek-ai/dsh-tool-web'
+        config:
+          fetch: true
+          searchTimeoutMs: 60000
+      - id: compaction
+        name: cordis:group
+        group: true
+        isolate:
+          compaction: true
+          toolResultPruner: true
+        config:
+          - id: compaction-basic
+            name: '@deepseek-ai/dsh-compaction-basic'
+          - id: command-compact
+            name: '@deepseek-ai/dsh-command-compact'
+          - id: tool-result-pruner
+            name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+            config:
+              thresholdChars: 8192
+              headChars: 4096
+              tailChars: 1024
