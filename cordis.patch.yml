@@ -1,0 +1,81 @@
+# 预设「standard-mem」= 官方 standard 的完整 plugins 清单 + dsh-mneme。
+#
+# 与官方 standard 的差异只有三处：
+#   1. 末尾追加 dsh-mneme（事实记忆）；
+#   2. 去掉了 planning / delegation 两个子组（计划模式、子代理）——
+#      试验阶段不需要，少一层出错面；需要时照 standard.patch.yml 补回；
+#   3. 保留 persona / compaction / 文件 / 联网 / todo / ask-user / present。
+- insert:
+    - id: preset-standard-mem
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: standard-mem
+        name: 标准·记忆
+        description: 标准模式的核心能力，外加 dsh-mneme 跨会话事实记忆。
+        order: 2
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are a coding agent powered by the {{model}} model.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          # ── 事实记忆 ──────────────────────────────────────────────
+          # 三项自动 LLM 调用全关：autoSummarize（会话结束）、autoDream
+          # （阈值整理）、entityExtraction（每次写入）。
+          # memoryDir 不写 = 插件默认目录，避开 $DSH_HOME/memory。
+          - id: dsh-mneme
+            name: '@modusensus/dsh-mneme'
+            config:
+              autoInject: true
+              autoSummarize: false
+              autoDream: false
+              entityExtractionEnabled: false
+              maxInjectedItems: 5
+              importanceThreshold: 3

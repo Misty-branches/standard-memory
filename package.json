@@ -1,0 +1,12 @@
+{
+  "name": "@local/dshm-standard-mem-preset",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSHM 预设：标准模式的完整工具集 + dsh-mneme 跨会话事实记忆。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
